@@ -1,0 +1,408 @@
+// Skilleareum.AI database schema — SQLite for dev, switch provider to
+// postgresql + change DATABASE_URL for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  lang      String   @default("en") // en | es
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  profile     LearnerProfile?
+  submissions Submission[]
+  visits      Visit[]
+  earnedBadges EarnedBadge[]
+  routeMutations RouteMutation[]
+  mentorMessages MentorMessage[]
+}
+
+model LearnerProfile {
+  id               Int     @id @default(autoincrement())
+  userId           Int     @unique
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  varc             String? // V | A | R | K
+  csp              String? // JSON: {analytical, intuitive, exploratory, sequential}
+  aiKnowledgeScore Int? // 0-100
+  archetype        String? // e.g. "Visual-Analytical Explorer"
+  programType      String  @default("apprentice") // apprentice | genesis
+  currentDay       Int     @default(1)
+  currentWeek      Int     @default(1)
+  route            String  @default("normal") // accelerated | normal | remedial
+  streak           Int     @default(0)
+  lastStreakDate   String? // YYYY-MM-DD of last completed day
+  xp               Int     @default(0)
+  weakAreas        String  @default("[]") // JSON string[]
+  traits           String  @default("{\"curiosity\":50,\"persistence\":50,\"analytical\":50,\"creativity\":50,\"adaptability\":50}") // JSON
+  skills           String  @default("{\"ml\":0,\"nlp\":0,\"vision\":0,\"tools\":0,\"ethics\":0}") // JSON domain mastery %
+  tourCompleted    Boolean @default(false)
+  soundOn          Boolean @default(true)
+  publicId         String? @unique // for shareable passport URL
+  passportHash     String? // fake D5Art hash issued on completion
+  completedAt      DateTime?
+}
+
+// ---- 37-day learning content ----
+
+model DailyContent {
+  id          Int    @id @default(autoincrement())
+  day         Int
+  title       String
+  description String
+  videoUrl    String?
+  level       String @default("foundational")
+  language    String @default("en")
+  programType String @default("apprentice")
+
+  @@index([day, language])
+}
+
+// MCQ bank used by RapidFire, Insight Vault quiz, FlashLearn and the daily validation
+model Assessment {
+  id            Int    @id @default(autoincrement())
+  day           Int
+  question      String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String // A | B | C | D
+  topic         String @default("AI Foundations")
+  language      String @default("en")
+  programType   String @default("apprentice")
+
+  @@index([day, language])
+}
+
+// Real MCQ bank imported verbatim from web_skilleareum_export.xlsx
+// (sheet "ai_learning_assessments", 301 rows). The Assessment Agent pulls the
+// learner's daily validation questions from here — these are the curated,
+// authored questions, not Claude-generated.
+model AssessmentBank {
+  id            Int    @id @default(autoincrement())
+  sourceId      Int? // original `id` column from the xlsx, for traceability
+  day           Int
+  question      String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String // A | B | C | D
+  programType   String @default("apprentice") // apprentice | genesis
+  language      String @default("en") // en | es
+
+  @@index([day, language, programType])
+}
+
+// AI StoryLens content
+model Blog {
+  id       Int    @id @default(autoincrement())
+  day      Int
+  title    String
+  bodyHtml String
+  question String
+  optionA  String
+  optionB  String
+  optionC  String
+  optionD  String
+  correctOption String
+  language String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Insight Vault facts
+model Fact {
+  id       Int    @id @default(autoincrement())
+  day      Int
+  title    String
+  body     String
+  language String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Failure Files
+model FailureCase {
+  id        Int    @id @default(autoincrement())
+  day       Int
+  title     String
+  story     String
+  question  String
+  optionA   String
+  optionB   String
+  optionC   String
+  optionD   String
+  correctOption String
+  language  String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Symbol Decode
+model EmojiGame {
+  id       Int    @id @default(autoincrement())
+  day      Int
+  emojis   String // e.g. "🤖💬🧠"
+  optionA  String
+  optionB  String
+  optionC  String
+  optionD  String
+  correctOption String
+  language String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Myth Breaker
+model MythQuestion {
+  id          Int     @id @default(autoincrement())
+  day         Int
+  statement   String
+  isMyth      Boolean // true = the statement is a myth (false statement)
+  explanation String
+  language    String  @default("en")
+
+  @@index([day, language])
+}
+
+// AI Tool Missions (one tool task per day)
+model ToolMission {
+  id          Int    @id @default(autoincrement())
+  day         Int
+  missionName String
+  toolToUse   String
+  missionTask String
+  toolLink    String
+  question    String
+  optionA     String
+  optionB     String
+  optionC     String
+  optionD     String
+  correctOption String
+  language    String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Tool Arena head-to-head battles
+model ToolArenaQuestion {
+  id            Int    @id @default(autoincrement())
+  day           Int
+  seq           Int
+  question      String
+  toolA         String
+  toolB         String
+  correctTool   String // A | B
+  explanation   String
+  language      String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Word Forge (level 1) and AI Term Scramble (level 2)
+model JumbledWord {
+  id          Int    @id @default(autoincrement())
+  day         Int
+  level       Int // 1 = Word Forge, 2 = Term Scramble
+  answer      String // the word to spell
+  hint        String
+  explanation String
+  language    String @default("en")
+
+  @@index([day, level, language])
+}
+
+// AI Memory Grid pairs
+model MemoryCard {
+  id       Int    @id @default(autoincrement())
+  day      Int
+  pairKey  String // both cards of a pair share this key
+  text     String
+  language String @default("en")
+
+  @@index([day, language])
+}
+
+// AI Concept Match: term <-> definition pairs
+model PerfectMatch {
+  id         Int    @id @default(autoincrement())
+  day        Int
+  term       String
+  definition String
+  language   String @default("en")
+
+  @@index([day, language])
+}
+
+// AI tool catalog (the 20 tools)
+model Tool {
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  category    String
+  weeks       String // e.g. "1,2,4"
+  description String
+  url         String @default("")
+}
+
+// ---- Learner activity ----
+
+model Submission {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day          Int
+  activity     String // activity key e.g. "rapidfire" or "validation"
+  answers      String   @default("[]") // JSON
+  correctCount Int      @default(0)
+  total        Int      @default(0)
+  percentage   Int      @default(0)
+  result       String   @default("Passed") // Passed | Failed
+  xpAwarded    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, day])
+}
+
+model Visit {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        Int
+  visitCount Int      @default(1)
+  visitDate  String // YYYY-MM-DD
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Badge {
+  id        String @id // e.g. "streak7"
+  name      String
+  nameEs    String
+  icon      String
+  criterion String
+  criterionEs String
+  xp        Int
+
+  earned EarnedBadge[]
+}
+
+model EarnedBadge {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  message  String   @default("")
+  seen     Boolean  @default(false)
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
+
+model RouteMutation {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayNumber Int
+  type      String // accelerated | normal | remedial | skip
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model MentorMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String // user | mentor
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model CostLog {
+  id           Int      @id @default(autoincrement())
+  agent        String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  estCostUsd   Float    @default(0)
+  date         String // YYYY-MM-DD
+  createdAt    DateTime @default(now())
+
+  @@index([date])
+}
+
+model SuperMindLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  event     String
+  agents    String // JSON list of agents called
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+}
+
+// The SuperMind's persistent shared memory. Each agent owns one section and
+// publishes its latest output here; other agents read those sections to get
+// their inputs. This is THE bridge — information flows between agents through
+// these rows, never directly agent-to-agent.
+model SuperMindState {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  section   String // assessment | roadmap | mentor | badge | analytics | news | passport
+  data      String   @default("{}") // JSON payload written by the owning agent
+  updatedBy String   @default("") // agent that last wrote this section
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, section])
+  @@index([userId])
+}
+
+// Global per-day cache for the Claude-generated AI news digest. The News Agent
+// generates each date+language once; every learner that day reads the cache.
+model DailyNews {
+  id        Int      @id @default(autoincrement())
+  date      String // YYYY-MM-DD
+  language  String   @default("en")
+  items     String   @default("[]") // JSON [{headline, body}]
+  source    String   @default("claude") // claude | mock | mock-budget-cap | mock-fallback
+  createdAt DateTime @default(now())
+
+  @@unique([date, language])
+}
+
+// One row per agent call. Drives the /ai-agents control panel.
+model AgentRun {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  agent         String
+  mockKey       String
+  source        String // mock | claude | mock-fallback | mock-budget-cap
+  model         String
+  tier          String
+  latencyMs     Int
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  estCostUsd    Float    @default(0)
+  inputPreview  String   @default("")
+  outputPreview String   @default("")
+  error         String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId, agent])
+  @@index([userId, createdAt])
+}

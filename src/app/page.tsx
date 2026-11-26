@@ -1,103 +1,134 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useT, LangToggle } from "@/components/LanguageProvider";
+import { Mascot } from "@/components/mascot/Mascot";
+import { Eye, Map, Gamepad2, CalendarDays, Wrench, Award, Bot, GraduationCap, Briefcase, Armchair, Palette } from "lucide-react";
+
+export default function LandingPage() {
+  const { t } = useT();
+
+  const howCards = [
+    { icon: Eye, title: t("how1Title"), body: t("how1Body") },
+    { icon: Map, title: t("how2Title"), body: t("how2Body") },
+    { icon: Gamepad2, title: t("how3Title"), body: t("how3Body") },
+  ];
+  const getCards = [
+    { icon: CalendarDays, title: t("get1Title"), body: t("get1Body") },
+    { icon: Wrench, title: t("get2Title"), body: t("get2Body") },
+    { icon: Award, title: t("get3Title"), body: t("get3Body") },
+    { icon: Bot, title: t("get4Title"), body: t("get4Body") },
+  ];
+  const personas = [
+    { icon: GraduationCap, label: t("persona1") },
+    { icon: Briefcase, label: t("persona2") },
+    { icon: Armchair, label: t("persona3") },
+    { icon: Palette, label: t("persona4") },
+  ];
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <main className="min-h-screen">
+      {/* Top nav */}
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4">
+        <div className="flex items-center gap-2">
+          <Mascot size={40} />
+          <span className="text-lg font-bold tracking-wide text-cyan-300">{t("appName")}</span>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LangToggle />
+          <Link
+            href="/signup"
+            className="btn rounded-full bg-cyan-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-400"
+            aria-label={t("signup")}
+          >
+            {t("signup")}
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="hero-gradient">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-16 text-center sm:py-24">
+          <Mascot size={120} state="talking" />
+          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">{t("heroTitle")}</h1>
+          <p className="max-w-2xl text-lg text-slate-300">{t("heroSub")}</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-300">{t("tagline")}</p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/signup"
+              className="btn rounded-full bg-cyan-500 px-8 py-4 text-lg font-bold text-slate-950 shadow-lg shadow-cyan-500/30 hover:bg-cyan-400"
+            >
+              {t("startFree")}
+            </Link>
+            <Link
+              href="/demo"
+              className="btn rounded-full border border-cyan-600 px-8 py-4 text-lg font-semibold text-cyan-200 hover:bg-cyan-950"
+            >
+              {t("demoMode")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="mb-8 text-center text-3xl font-bold">{t("howItWorks")}</h2>
+        <div className="grid gap-8 sm:grid-cols-3">
+          {howCards.map((c, i) => (
+            <div key={i} className="panel relative p-6 pt-10">
+              <div className="absolute -top-7 left-6">
+                <Mascot size={56} />
+              </div>
+              <c.icon className="mb-3 h-8 w-8 text-cyan-400" aria-hidden />
+              <h3 className="mb-2 text-xl font-semibold">{c.title}</h3>
+              <p className="text-slate-300">{c.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* What you get */}
+      <section className="bg-slate-950/50">
+        <div className="mx-auto max-w-6xl px-4 py-16">
+          <h2 className="mb-8 text-center text-3xl font-bold">{t("whatYouGet")}</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {getCards.map((c, i) => (
+              <div key={i} className="panel p-6">
+                <c.icon className="mb-3 h-8 w-8 text-emerald-400" aria-hidden />
+                <h3 className="mb-2 text-lg font-semibold">{c.title}</h3>
+                <p className="text-sm text-slate-300">{c.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* For everyone */}
+      <section className="mx-auto max-w-6xl px-4 py-16 text-center">
+        <h2 className="mb-3 text-3xl font-bold">{t("forEveryone")}</h2>
+        <p className="mb-8 text-lg text-emerald-300">{t("noCode")}</p>
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-4">
+          {personas.map((p, i) => (
+            <div key={i} className="panel flex flex-col items-center gap-3 p-6">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-950">
+                <p.icon className="h-8 w-8 text-cyan-300" aria-hidden />
+              </div>
+              <span className="font-semibold">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row">
+          <span className="text-sm text-slate-400">© {new Date().getFullYear()} Skilleareum.AI</span>
+          <div className="flex items-center gap-4">
+            <Link href="/signup" className="text-sm text-slate-400 hover:text-white">{t("signup")}</Link>
+            <LangToggle />
+          </div>
+        </div>
       </footer>
-    </div>
+    </main>
   );
 }

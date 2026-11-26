@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
+/* Skilleareum cockpit theme — dark navy base, cyan + green accents */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #060c1f;
+  --foreground: #e2e8f0;
+  --panel: #0b1430;
+  --panel-border: #1e3a5f;
+  --accent: #22d3ee;
+  --accent-green: #4ade80;
+  --gold: #facc15;
+  --rose: #fb7185;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-border: var(--panel-border);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* Cockpit panel card */
+.panel {
+  background: linear-gradient(160deg, #0b1430 0%, #0a1126 100%);
+  border: 1px solid var(--panel-border);
+  border-radius: 1rem;
+}
+
+/* Glowing pulse for the Aria orb and LIVE dots */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 12px 2px rgba(34, 211, 238, 0.45); }
+  50% { box-shadow: 0 0 26px 8px rgba(34, 211, 238, 0.75); }
+}
+.pulse-glow { animation: pulse-glow 2.4s ease-in-out infinite; }
+
+/* Mascot animation states */
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.mascot { display: inline-block; }
+.mascot-idle, .mascot-talking, .mascot-celebrating { animation: mascot-bob 2.6s ease-in-out infinite; }
+
+@keyframes mascot-mouth-pulse {
+  0%, 100% { stroke-width: 2; opacity: 1; }
+  50% { stroke-width: 3.5; opacity: 0.7; }
+}
+.mascot-talking .mascot-mouth { animation: mascot-mouth-pulse 0.5s ease-in-out infinite; }
+
+@keyframes mascot-eye-blink {
+  0%, 92%, 100% { opacity: 1; }
+  95% { opacity: 0.15; }
+}
+.mascot .mascot-eye { animation: mascot-eye-blink 4.5s linear infinite; }
+
+@keyframes sparkle-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+.mascot-sparkle { animation: sparkle-pop 1.2s ease-in-out infinite; transform-origin: center; }
+
+/* Hero gradient animation on the landing page */
+@keyframes hero-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.hero-gradient {
+  background: linear-gradient(120deg, #060c1f, #0a2540, #064e3b, #060c1f);
+  background-size: 300% 300%;
+  animation: hero-drift 14s ease infinite;
+}
+
+/* Day tile route states */
+.tile-done { border-color: var(--accent-green); }
+.tile-today { border-color: var(--accent); box-shadow: 0 0 10px rgba(34, 211, 238, 0.4); }
+.tile-accelerated { border-color: var(--gold); }
+.tile-remedial { border-color: var(--rose); }
+
+/* Tour spotlight overlay */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.tour-spot {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.78), 0 0 18px 4px rgba(34, 211, 238, 0.6);
+  pointer-events: none;
+  transition: all 0.35s ease;
+}
+
+/* Shimmer skeleton */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #0b1430 25%, #16244d 50%, #0b1430 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Minimum touch target */
+button, a.btn, [role="button"] { min-height: 44px; }
+button.compact, .compact button { min-height: 32px; }
